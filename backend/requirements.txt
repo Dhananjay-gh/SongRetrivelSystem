@@ -1,0 +1,9 @@
+flask
+mysql-connector-python
+sentence-transformers
+numpy
+pandas
+python-dotenv
+flask-cors
+scikit-learn
+requests

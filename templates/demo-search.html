@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head></head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Search Music | AI Song Retrieval</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+    :root {
+        --bg-color: #0a0a0f;
+        --text-color: #ffffff;
+        --primary-color: #ff0055;
+        --secondary-color: #00f2ff;
+        --accent-color: #7000ff;
+        --glass-bg: rgba(255, 255, 255, 0.05);
+        --glass-border: rgba(255, 255, 255, 0.1);
+        --blur: 10px;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Outfit', sans-serif;
+        background-color: var(--bg-color);
+        color: var(--text-color);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        overflow-x: hidden;
+    }
+
+    /* Animated Background (Subtler) */
+    .bg-gradient {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(circle at 15% 50%, rgba(112, 0, 255, 0.15), transparent 25%),
+            radial-gradient(circle at 85% 30%, rgba(255, 0, 85, 0.15), transparent 25%);
+        z-index: -1;
+    }
+
+    /* Navigation */
+    nav {
+        padding: 20px 50px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        z-index: 10;
+    }
+
+    .back-link {
+        color: rgba(255, 255, 255, 0.6);
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: color 0.3s;
+    }
+
+    .back-link:hover {
+        color: white;
+    }
+
+    /* Main Search Container */
+    .search-container {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        position: relative;
+    }
+
+    .search-title {
+        font-size: 2.5rem;
+        margin-bottom: 40px;
+        text-align: center;
+    }
+
+    .search-title span {
+        background: linear-gradient(90deg, var(--secondary-color), var(--primary-color));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    /* Equalizer Search Box */
+    .equalizer-box {
+        position: relative;
+        width: 100%;
+        max-width: 700px;
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        border-radius: 50px;
+        padding: 10px 30px;
+        display: flex;
+        align-items: center;
+        box-shadow: 0 0 30px rgba(0, 0, 0, 0.3);
+        backdrop-filter: blur(var(--blur));
+        transition: box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+
+    .equalizer-box:focus-within {
+        border-color: var(--secondary-color);
+        box-shadow: 0 0 50px rgba(0, 242, 255, 0.2);
+    }
+
+    .search-icon {
+        color: var(--secondary-color);
+        font-size: 1.2rem;
+        margin-right: 15px;
+    }
+
+    input {
+        width: 100%;
+        background: transparent;
+        border: none;
+        color: white;
+        font-size: 1.2rem;
+        font-family: 'Outfit', sans-serif;
+        outline: none;
+        padding: 15px 0;
+    }
+
+    input::placeholder {
+        color: rgba(255, 255, 255, 0.3);
+    }
+
+    .btn-search {
+        background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+        border: none;
+        color: white;
+        padding: 12px 30px;
+        border-radius: 30px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.2s;
+        margin-left: 10px;
+    }
+
+    .btn-search:hover {
+        transform: scale(1.05);
+    }
+
+    /* Visualizer Bars (Decorative) */
+    .visualizer {
+        display: flex;
+        gap: 3px;
+        height: 20px;
+        align-items: center;
+        margin-left: 15px;
+    }
+
+    .bar {
+        width: 4px;
+        background: var(--secondary-color);
+        border-radius: 2px;
+        animation: bounce 0s infinite;
+    }
+
+    .equalizer-box:focus-within .bar {
+        animation-duration: 0.5s;
+    }
+
+    @keyframes bounce {
+
+        0%,
+        100% {
+            height: 5px;
+            opacity: 0.5;
+        }
+
+        50% {
+            height: 20px;
+            opacity: 1;
+        }
+    }
+
+    /* Floating Suggestions */
+    .suggestions {
+        margin-top: 50px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 15px;
+        max-width: 800px;
+    }
+
+    .chip {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 10px 20px;
+        border-radius: 20px;
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: all 0.3s;
+        animation: float-chip 6s ease-in-out infinite;
+    }
+
+    .chip:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: var(--secondary-color);
+        border-color: var(--secondary-color);
+        transform: translateY(-5px);
+    }
+
+    .chip:nth-child(even) {
+        animation-delay: 1s;
+    }
+
+    .chip:nth-child(3n) {
+        animation-delay: 2s;
+    }
+
+    @keyframes float-chip {
+
+        0%,
+        100% {
+            transform: translateY(0);
+        }
+
+        50% {
+            transform: translateY(-10px);
+        }
+    }
+
+    /* Result Card (Now Playing) */
+    .result-container {
+        margin-top: 60px;
+        display: none;
+        /* Hidden by default */
+        animation: slideUp 0.5s ease-out;
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(50px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .music-card {
+        background: linear-gradient(145deg, rgba(30, 30, 40, 0.8), rgba(10, 10, 15, 0.9));
+        border: 1px solid var(--glass-border);
+        border-radius: 30px;
+        padding: 30px;
+        width: 100%;
+        max-width: 500px;
+        display: flex;
+        align-items: center;
+        gap: 25px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .music-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, var(--secondary-color), var(--primary-color));
+    }
+
+    .album-art {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: radial-gradient(circle, #333 10%, #111 11%, #111 100%);
+        border: 3px solid #222;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+        animation: spin 5s linear infinite;
+    }
+
+    .album-art::after {
+        content: '';
+        width: 30px;
+        height: 30px;
+        background: var(--bg-color);
+        border-radius: 50%;
+        border: 2px solid #555;
+    }
+
+    @keyframes spin {
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+
+    .song-info {
+        flex: 1;
+    }
+
+    .song-title {
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin-bottom: 5px;
+        color: white;
+    }
+
+    .song-artist {
+        color: var(--primary-color);
+        font-size: 1.1rem;
+        margin-bottom: 15px;
+    }
+
+    .meta-tags {
+        display: flex;
+        gap: 10px;
+        font-size: 0.8rem;
+        color: rgba(255, 255, 255, 0.5);
+    }
+
+    .confidence-bar {
+        margin-top: 15px;
+        height: 4px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 2px;
+        position: relative;
+    }
+
+    .confidence-fill {
+        position: absolute;
+        left: 0;
+        top: 0;
+        height: 100%;
+        background: var(--secondary-color);
+        width: 0%;
+        /* distinct for animation */
+        border-radius: 2px;
+        transition: width 1s ease;
+    }
+
+    .confidence-label {
+        font-size: 0.75rem;
+        color: var(--secondary-color);
+        margin-top: 5px;
+        text-align: right;
+    }
+
+    /* Mobile */
+    @media (max-width: 600px) {
+        .music-card {
+            flex-direction: column;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .meta-tags {
+            justify-content: center;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+    <div class="bg-gradient"></div>
+
+    <nav>
+        <a href="/home" class="back-link"><i class="fas fa-arrow-left"></i> Back to Home</a>
+    </nav>
+
+    <div class="search-container">
+
+        <h1 class="search-title">Find Your <span>Rhythm</span></h1>
+
+        <div class="equalizer-box">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text" id="searchInput" placeholder="Type lyrics, movie name, or hum logic..."
+                autocomplete="off">
+
+            <div class="visualizer" id="visualizer">
+                <!-- Generating bars via JS -->
+            </div>
+
+            <button class="btn-search" onclick="performSearch()">Search</button>
+        </div>
+
+        <div class="suggestions">
+            <div class="chip" onclick="fillSearch('Njan ninne premikunnu')">💔 Sad Melody</div>
+            <div class="chip" onclick="fillSearch('Fast beat songs 2024')">🔥 Party Hits</div>
+            <div class="chip" onclick="fillSearch('Kumbalangi Nights rain song')">🌧️ Context Search</div>
+            <div class="chip" onclick="fillSearch('A R Rahman 90s hits')">🎹 90s Classics</div>
+        </div>
+
+        <!-- Result Card -->
+        <div class="result-container" id="resultContainer">
+            <div class="music-card">
+                <div class="album-art">
+                    <!-- Vinyl effect -->
+                </div>
+                <div class="song-info">
+                    <div class="song-title">Uyiril Thodum</div>
+                    <div class="song-artist">Sooraj Santhosh • Anne Amie</div>
+                    <div class="meta-tags">
+                        <span><i class="fas fa-film"></i> Kumbalangi Nights</span>
+                        <span><i class="fas fa-music"></i> Melody</span>
+                    </div>
+                    <div class="confidence-bar">
+                        <div class="confidence-fill" style="width: 92%"></div>
+                    </div>
+                    <div class="confidence-label">92% Match</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Generate Visualizer Bars
+        const visualizer = document.getElementById('visualizer');
+        for (let i = 0; i < 5; i++) {
+            const bar = document.createElement('div');
+            bar.className = 'bar';
+            bar.style.animationDelay = (Math.random() * 0.5) + 's';
+            visualizer.appendChild(bar);
+        }
+
+        // Search Interaction
+        async function performSearch() {
+            const query = document.getElementById('searchInput').value;
+            if (!query) return;
+
+            const btn = document.querySelector('.btn-search');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+
+            try {
+                const response = await fetch(`http://localhost:5000/search?q=${encodeURIComponent(query)}`);
+                const results = await response.json();
+
+                const container = document.getElementById('resultContainer');
+                container.innerHTML = ''; // Clear previous
+                container.style.display = 'block';
+
+                if (results.length === 0) {
+                    container.innerHTML = '<p style="text-align:center; margin-top:20px;">No matching songs found. Try adding more songs!</p>';
+                }
+
+                results.forEach(song => {
+                    const card = document.createElement('div');
+                    card.className = 'music-card';
+                    card.style.marginBottom = '20px';
+
+                    // Logic to extract YouTube ID
+                    let mediaContent = `
+                        <div class="album-art">
+                            <i class="fas fa-music" style="font-size: 2rem; color: #555;"></i>
+                        </div>`;
+
+                    // Robust YouTube ID extraction (supports youtu.be, youtube.com, embed, etc.)
+                    const getYouTubeID = (url) => {
+                        const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+                        const match = url.match(regExp);
+                        return (match && match[2].length === 11) ? match[2] : null;
+                    };
+
+                    if (song.media_link) {
+                        const videoId = getYouTubeID(song.media_link);
+                        if (videoId) {
+                            mediaContent = `
+                                <div style="width: 120px; height: 120px; border-radius: 10px; overflow: hidden; margin-right: 20px;">
+                                    <iframe width="100%" height="100%" src="https://www.youtube.com/embed/${videoId}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                                </div>`;
+                        }
+                    }
+
+                    card.innerHTML = `
+                        ${mediaContent}
+                        <div class="song-info">
+                            <div class="song-title">${song.title}</div>
+                            <div class="song-artist">${song.singer}</div>
+                            <div class="meta-tags">
+                                <span><i class="fas fa-film"></i> ${song.movie}</span>
+                                <span><i class="fas fa-language"></i> ${song.language}</span>
+                            </div>
+                            <div class="confidence-bar">
+                                <div class="confidence-fill" style="width: ${song.match_score}%"></div>
+                            </div>
+                            <div class="confidence-label">Match: ${song.match_score}% (${song.confidence_label})</div>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+
+            } catch (error) {
+                console.error("Search failed:", error);
+                alert("Search failed. Ensure backend is running.");
+            }
+
+            btn.innerHTML = 'Search';
+        }
+
+        // Suggestion Interaction
+        function fillSearch(text) {
+            const input = document.getElementById('searchInput');
+            input.value = text;
+            input.focus();
+        }
+
+        // Add dynamic animation to bars on typing
+        document.getElementById('searchInput').addEventListener('input', () => {
+            const bars = document.querySelectorAll('.bar');
+            bars.forEach(bar => {
+                // Random height change effect
+                bar.style.height = Math.floor(Math.random() * 15 + 5) + 'px';
+            });
+        });
+    </script>

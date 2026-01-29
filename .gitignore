@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Env
+.env
+.venv/
+venv/
+ENV/
+
+# Editor
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Data
+*.sqlite3
+*.db
+
+# Node
+node_modules/
+
+# Logs
+*.log
+
+# OneDrive
+*.lnk
+
+# Build
+dist/
+build/
+
+# Ignore model cache (sentence-transformers)
+cache/
